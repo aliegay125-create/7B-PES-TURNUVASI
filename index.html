@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>7B PES TURNUVASI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a; /* Koyu lacivert arka plan */
+            color: #f8fafc; /* Açık gri metin */
+        }
+        /* Custom scrollbar for better look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3b82f6;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #2563eb;
+        }
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center py-10 px-4 md:px-8">
+
+    <header class="text-center mb-10 w-full max-w-5xl">
+        <h1 class="text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500 mb-2 drop-shadow-lg uppercase tracking-wider">
+            <i class="fa-solid fa-gamepad mr-3"></i>7B PES TURNUVASI
+        </h1>
+        <p class="text-xl text-blue-200 font-light tracking-wide italic">"Sınıf içinde eFootball Turnuvası"</p>
+    </header>
+
+    <main class="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+        <!-- Sol Kolon (Takımlar ve Maç Yönetimi) -->
+        <div class="lg:col-span-4 space-y-8">
+            
+            <!-- Takım Ekleme Paneli -->
+            <section class="glass-panel rounded-2xl p-6 shadow-2xl">
+                <h2 class="text-2xl font-bold mb-4 flex items-center border-b border-gray-700 pb-2">
+                    <i class="fa-solid fa-users mr-2 text-blue-400"></i> Takım Ekle
+                </h2>
+                <form id="addTeamForm" class="space-y-4">
+                    <div>
+                        <label for="teamName" class="block text-sm font-medium text-gray-300 mb-1">Takım Adı <span class="text-red-400">*</span></label>
+                        <input type="text" id="teamName" required class="w-full bg-slate-800 border border-slate-600 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition" placeholder="Örn: Galatasaray">
+                    </div>
+                    <div>
+                        <label for="teamNickname" class="block text-sm font-medium text-gray-300 mb-1">Lakap (İsteğe Bağlı)</label>
+                        <input type="text" id="teamNickname" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition" placeholder="Örn: Cimbom">
+                    </div>
+                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition duration-300 shadow-lg hover:shadow-blue-500/50 flex justify-center items-center">
+                        <i class="fa-solid fa-plus mr-2"></i> Takım Ekle
+                    </button>
+                </form>
+            </section>
+
+            <!-- Kayıtlı Takımlar Listesi -->
+            <section class="glass-panel rounded-2xl p-6 shadow-2xl">
+                <h2 class="text-xl font-bold mb-4 flex items-center border-b border-gray-700 pb-2 justify-between">
+                    <span><i class="fa-solid fa-list-ul mr-2 text-purple-400"></i> Kayıtlı Takımlar</span>
+                    <span id="teamCountBadge" class="bg-purple-600 text-xs py-1 px-2 rounded-full">0</span>
+                </h2>
+                <ul id="teamList" class="space-y-2 max-h-48 overflow-y-auto pr-2">
+                    <!-- Takımlar buraya JavaScript ile eklenecek -->
+                    <li class="text-gray-400 text-sm italic text-center py-4" id="emptyTeamListMsg">Henüz takım eklenmedi.</li>
+                </ul>
+            </section>
+
+            <!-- Fikstür / Maç Oluşturma Paneli -->
+            <section class="glass-panel rounded-2xl p-6 shadow-2xl">
+                <h2 class="text-2xl font-bold mb-4 flex items-center border-b border-gray-700 pb-2">
+                    <i class="fa-solid fa-calendar-days mr-2 text-green-400"></i> Fikstür Oluştur
+                </h2>
+                
+                <div class="mb-4">
+                    <button id="autoFixtureBtn" class="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-bold py-3 px-4 rounded-lg transition duration-300 shadow-lg hover:shadow-green-500/50 mb-4 flex justify-center items-center">
+                        <i class="fa-solid fa-robot mr-2"></i> Otomatik Lig Fikstürü Çek
+                    </button>
+                    <p class="text-xs text-gray-400 text-center mb-2">veya manuel olarak maç ekleyin:</p>
+                </div>
+
+                <form id="manualMatchForm" class="space-y-4">
+                    <div class="flex items-center space-x-2">
+                        <select id="homeTeamSelect" required class="w-1/2 bg-slate-800 border border-slate-600 rounded-lg px-2 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-green-500">
+                            <option value="">Ev Sahibi</option>
+                        </select>
+                        <span class="text-gray-400 font-bold text-sm">VS</span>
+                        <select id="awayTeamSelect" required class="w-1/2 bg-slate-800 border border-slate-600 rounded-lg px-2 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-green-500">
+                            <option value="">Deplasman</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="w-full bg-slate-700 hover:bg-slate-600 text-white font-semibold py-2 px-4 rounded-lg transition border border-slate-500">
+                        Manuel Maç Ekle
+                    </button>
+                </form>
+            </section>
+
+            <!-- Reset Data Butonu -->
+            <button id="resetDataBtn" class="w-full bg-red-900/50 hover:bg-red-800 text-red-200 border border-red-700 font-bold py-2 px-4 rounded-lg transition text-sm">
+                <i class="fa-solid fa-trash-can mr-2"></i> Tüm Verileri Sıfırla
+            </button>
+        </div>
+
+        <!-- Sağ Kolon (Maçlar ve Puan Durumu) -->
+        <div class="lg:col-span-8 space-y-8">
+            
+            <!-- Puan Durumu Tablosu -->
+            <section class="glass-panel rounded-2xl p-6 shadow-2xl overflow-hidden">
+                <h2 class="text-2xl font-bold mb-4 flex items-center border-b border-gray-700 pb-2">
+                    <i class="fa-solid fa-trophy mr-2 text-yellow-400"></i> Puan Durumu
+                </h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-800 text-gray-300 text-sm uppercase tracking-wide border-b border-slate-600">
+                                <th class="p-3 font-semibold w-10 text-center">#</th>
+                                <th class="p-3 font-semibold">Takım</th>
+                                <th class="p-3 font-semibold text-center" title="Oynanan Maç">O</th>
+                                <th class="p-3 font-semibold text-center text-green-400" title="Galibiyet">G</th>
+                                <th class="p-3 font-semibold text-center text-gray-400" title="Beraberlik">B</th>
+                                <th class="p-3 font-semibold text-center text-red-400" title="Mağlubiyet">M</th>
+                                <th class="p-3 font-semibold text-center" title="Atılan Gol">AG</th>
+                                <th class="p-3 font-semibold text-center" title="Yenilen Gol">YG</th>
+                                <th class="p-3 font-semibold text-center" title="Averaj">AV</th>
+                                <th class="p-3 font-bold text-center text-yellow-400 text-lg">P</th>
+                            </tr>
+                        </thead>
+                        <tbody id="standingsBody" class="divide-y divide-slate-700/50">
+                            <!-- Tablo satırları buraya JavaScript ile eklenecek -->
+                            <tr>
+                                <td colspan="10" class="text-center py-8 text-gray-500 italic">Puan durumu için takım ekleyin ve maç sonuçlarını girin.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Maçlar Listesi ve Skor Girişi -->
+            <section class="glass-panel rounded-2xl p-6 shadow-2xl">
+                <h2 class="text-2xl font-bold mb-4 flex items-center border-b border-gray-700 pb-2 justify-between">
+                    <span><i class="fa-solid fa-futbol mr-2 text-orange-400"></i> Maçlar ve Skorlar</span>
+                    <div class="flex space-x-2 text-sm">
+                        <button id="filterAll" class="px-3 py-1 bg-blue-600 rounded-md hover:bg-blue-500 transition">Tümü</button>
+                        <button id="filterPlayed" class="px-3 py-1 bg-slate-700 rounded-md hover:bg-slate-600 transition">Oynananlar</button>
+                        <button id="filterUnplayed" class="px-3 py-1 bg-slate-700 rounded-md hover:bg-slate-600 transition">Kalanlar</button>
+                    </div>
+                </h2>
+                
+                <div id="matchesList" class="space-y-3 max-h-[600px] overflow-y-auto pr-2">
+                    <!-- Maçlar buraya JavaScript ile eklenecek -->
+                    <div class="text-center py-10 text-gray-500 italic">
+                        Henüz fikstür oluşturulmadı veya maç eklenmedi.
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Custom Modal for Alerts/Messages -->
+    <div id="messageModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-slate-800 rounded-2xl shadow-2xl border border-slate-600 p-6 max-w-sm w-full mx-4 transform scale-95 transition-transform duration-300" id="modalContent">
+            <div class="text-center">
+                <div id="modalIcon" class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-blue-100 text-blue-600 mb-4 text-2xl">
+                    <i class="fa-solid fa-info-circle"></i>
+                </div>
+                <h3 class="text-lg leading-6 font-medium text-white mb-2" id="modalTitle">Mesaj</h3>
+                <p class="text-sm text-gray-300 mb-6" id="modalText">Mesaj detayı burada yer alacak.</p>
+                <button id="closeModalBtn" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none sm:text-sm transition">
+                    Tamam
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State variables
+        let teams = JSON.parse(localStorage.getItem('pes7B_teams')) || [];
+        let matches = JSON.parse(localStorage.getItem('pes7B_matches')) || [];
+        let currentMatchFilter = 'all'; // all, played, unplayed
+
+        // DOM Elements
+        const addTeamForm = document.getElementById('addTeamForm');
+        const teamNameInput = document.getElementById('teamName');
+        const teamNicknameInput = document.getElementById('teamNickname');
+        const teamList = document.getElementById('teamList');
+        const emptyTeamListMsg = document.getElementById('emptyTeamListMsg');
+        const teamCountBadge = document.getElementById('teamCountBadge');
+        
+        const homeTeamSelect = document.getElementById('homeTeamSelect');
+        const awayTeamSelect = document.getElementById('awayTeamSelect');
+        const manualMatchForm = document.getElementById('manualMatchForm');
+        const autoFixtureBtn = document.getElementById('autoFixtureBtn');
+        const resetDataBtn = document.getElementById('resetDataBtn');
+        
+        const standingsBody = document.getElementById('standingsBody');
+        const matchesListContainer = document.getElementById('matchesList');
+        
+        const filterAllBtn = document.getElementById('filterAll');
+        const filterPlayedBtn = document.getElementById('filterPlayed');
+        const filterUnplayedBtn = document.getElementById('filterUnplayed');
+
+        // Modal Elements
+        const messageModal = document.getElementById('messageModal');
+        const modalContent = document.getElementById('modalContent');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalText = document.getElementById('modalText');
+        const modalIcon = document.getElementById('modalIcon');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+
+        // Custom Alert Function (Replacing window.alert)
+        function showMessage(title, message, type = 'info') {
+            modalTitle.textContent = title;
+            modalText.textContent = message;
+            
+            // Icon styling based on type
+            modalIcon.className = 'mx-auto flex items-center justify-center h-12 w-12 rounded-full mb-4 text-2xl ';
+            if (type === 'error') {
+                modalIcon.className += 'bg-red-900/50 text-red-400';
+                modalIcon.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+                closeModalBtn.className = 'w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-base font-medium text-white hover:bg-red-700 transition';
+            } else if (type === 'success') {
+                modalIcon.className += 'bg-green-900/50 text-green-400';
+                modalIcon.innerHTML = '<i class="fa-solid fa-check"></i>';
+                closeModalBtn.className = 'w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-green-600 text-base font-medium text-white hover:bg-green-700 transition';
+            } else {
+                modalIcon.className += 'bg-blue-900/50 text-blue-400';
+                modalIcon.innerHTML = '<i class="fa-solid fa-info-circle"></i>';
+                closeModalBtn.className = 'w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 transition';
+            }
+
+            messageModal.classList.remove('hidden');
+            // Trigger reflow
+            void messageModal.offsetWidth;
+            messageModal.classList.remove('opacity-0');
+            modalContent.classList.remove('scale-95');
+            modalContent.classList.add('scale-100');
+        }
+
+        function hideMessage() {
+            messageModal.classList.add('opacity-0');
+            modalContent.classList.remove('scale-100');
+            modalContent.classList.add('scale-95');
+            setTimeout(() => {
+                messageModal.classList.add('hidden');
+            }, 300);
+        }
+
+        closeModalBtn.addEventListener('click', hideMessage);
+
+        // Save to LocalStorage
+        function saveData() {
+            localStorage.setItem('pes7B_teams', JSON.stringify(teams));
+            localStorage.setItem('pes7B_matches', JSON.stringify(matches));
+            updateUI();
+        }
+
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        }
+
+        // Add Team
+        addTeamForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = teamNameInput.value.trim();
+            const nickname = teamNicknameInput.value.trim();
+
+            if (!name) return;
+
+            // Check if team name already exists
+            if (teams.some(t => t.name.toLowerCase() === name.toLowerCase())) {
+                showMessage("Hata", `"${name}" adında bir takım zaten var!`, "error");
+                return;
+            }
+
+            const newTeam = {
+                id: generateId(),
+                name: name,
+                nickname: nickname,
+                stats: getInitialStats()
+            };
+
+            teams.push(newTeam);
+            teamNameInput.value = '';
+            teamNicknameInput.value = '';
+            teamNameInput.focus();
+            
+            saveData();
+        });
+
+        function getInitialStats() {
+            return { played: 0, win: 0, draw: 0, loss: 0, goalsFor: 0, goalsAgainst: 0, points: 0 };
+        }
+
+        // Manual Match Addition
+        manualMatchForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const homeId = homeTeamSelect.value;
+            const awayId = awayTeamSelect.value;
+
+            if (!homeId || !awayId) {
+                showMessage("Uyarı", "Lütfen her iki takımı da seçin.", "warning");
+                return;
+            }
+            if (homeId === awayId) {
+                showMessage("Hata", "Bir takım kendisiyle oynayamaz!", "error");
+                return;
+            }
+
+            // Check if match already exists (optional, maybe they play twice?)
+            // For now, allow multiple matches between same teams if added manually.
+
+            const newMatch = {
+                id: generateId(),
+                homeTeamId: homeId,
+                awayTeamId: awayId,
+                homeScore: null,
+                awayScore: null,
+                isPlayed: false
+            };
+
+            matches.push(newMatch);
+            homeTeamSelect.value = '';
+            awayTeamSelect.value = '';
+            
+            saveData();
+            showMessage("Başarılı", "Maç başarıyla eklendi.", "success");
+        });
+
+        // Auto Fixture (Round Robin)
+        autoFixtureBtn.addEventListener('click', () => {
+            if (teams.length < 2) {
+                showMessage("Uyarı", "Fikstür oluşturmak için en az 2 takıma ihtiyacınız var.", "warning");
+                return;
+            }
+
+            if (matches.length > 0) {
+                // Confirmation logic using custom modal needs a bit of refactoring, 
+                // but for simplicity we will just warn if they have matches.
+                // Since we can't use confirm(), we'll implement a simple overwrite logic
+                // or just append. Let's append but warn them.
+                showMessage("Bilgi", "Mevcut maçların üzerine yeni otomatik fikstür ekleniyor. Temizlemek isterseniz önce 'Verileri Sıfırla'yı kullanın.", "info");
+            }
+
+            const teamIds = teams.map(t => t.id);
+            let newMatchesCount = 0;
+
+            // Simple Round Robin (Every team plays every other team ONCE)
+            for (let i = 0; i < teamIds.length; i++) {
+                for (let j = i + 1; j < teamIds.length; j++) {
+                    
+                    // Check if this specific matchup already exists to avoid exact duplicates
+                    const matchExists = matches.some(m => 
+                        (m.homeTeamId === teamIds[i] && m.awayTeamId === teamIds[j]) ||
+                        (m.homeTeamId === teamIds[j] && m.awayTeamId === teamIds[i])
+                    );
+
+                    if (!matchExists) {
+                        matches.push({
+                            id: generateId(),
+                            homeTeamId: teamIds[i],
+                            awayTeamId: teamIds[j],
+                            homeScore: null,
+                            awayScore: null,
+                            isPlayed: false
+                        });
+                        newMatchesCount++;
+                    }
+                }
+            }
+
+            if (newMatchesCount > 0) {
+                // Shuffle matches array slightly to mix up the schedule
+                matches.sort(() => Math.random() - 0.5);
+                saveData();
+                showMessage("Başarılı", `Otomatik fikstür oluşturuldu! Toplam ${newMatchesCount} yeni maç eklendi.`, "success");
+            } else {
+                showMessage("Bilgi", "Eklenecek yeni maç bulunamadı. Tüm takımlar zaten birbiriyle eşleşmiş.", "info");
+            }
+        });
+
+        // Update Match Score
+        window.updateScore = function(matchId) {
+            const matchIndex = matches.findIndex(m => m.id === matchId);
+            if (matchIndex === -1) return;
+
+            const homeInput = document.getElementById(`home-score-${matchId}`);
+            const awayInput = document.getElementById(`away-score-${matchId}`);
+            
+            const homeScoreStr = homeInput.value.trim();
+            const awayScoreStr = awayInput.value.trim();
+
+            if (homeScoreStr === '' || awayScoreStr === '') {
+                showMessage("Uyarı", "Lütfen her iki takımın da skorunu girin.", "warning");
+                return;
+            }
+
+            const homeScore = parseInt(homeScoreStr);
+            const awayScore = parseInt(awayScoreStr);
+
+            if (isNaN(homeScore) || isNaN(awayScore) || homeScore < 0 || awayScore < 0) {
+                showMessage("Hata", "Geçerli bir skor girin (0 veya pozitif sayı).", "error");
+                return;
+            }
+
+            matches[matchIndex].homeScore = homeScore;
+            matches[matchIndex].awayScore = awayScore;
+            matches[matchIndex].isPlayed = true;
+
+            recalculateStandings();
+            saveData();
+            
+            // Add a little visual feedback on the row
+            const matchRow = document.getElementById(`match-row-${matchId}`);
+            if(matchRow) {
+                matchRow.classList.add('bg-green-900/30', 'border-green-500/50');
+                setTimeout(() => {
+                    matchRow.classList.remove('bg-green-900/30', 'border-green-500/50');
+                }, 1000);
+            }
+        };
+
+        // Recalculate Standings from scratch based on all played matches
+        function recalculateStandings() {
+            // Reset all stats
+            teams.forEach(t => {
+                t.stats = getInitialStats();
+            });
+
+            // Calculate based on played matches
+            matches.forEach(match => {
+                if (match.isPlayed) {
+                    const homeTeam = teams.find(t => t.id === match.homeTeamId);
+                    const awayTeam = teams.find(t => t.id === match.awayTeamId);
+
+                    if (homeTeam && awayTeam) {
+                        // Matches played
+                        homeTeam.stats.played++;
+                        awayTeam.stats.played++;
+
+                        // Goals
+                        homeTeam.stats.goalsFor += match.homeScore;
+                        homeTeam.stats.goalsAgainst += match.awayScore;
+                        awayTeam.stats.goalsFor += match.awayScore;
+                        awayTeam.stats.goalsAgainst += match.homeScore;
+
+                        // Outcomes
+                        if (match.homeScore > match.awayScore) {
+                            homeTeam.stats.win++;
+                            homeTeam.stats.points += 3;
+                            awayTeam.stats.loss++;
+                        } else if (match.homeScore < match.awayScore) {
+                            awayTeam.stats.win++;
+                            awayTeam.stats.points += 3;
+                            homeTeam.stats.loss++;
+                        } else {
+                            homeTeam.stats.draw++;
+                            homeTeam.stats.points += 1;
+                            awayTeam.stats.draw++;
+                            awayTeam.stats.points += 1;
+                        }
+                    }
+                }
+            });
+        }
+
+        // Update entire UI
+        function updateUI() {
+            renderTeamList();
+            updateSelectOptions();
+            renderMatches();
+            renderStandings();
+        }
+
+        // Render Teams List in sidebar
+        function renderTeamList() {
+            teamCountBadge.textContent = teams.length;
+            
+            if (teams.length === 0) {
+                teamList.innerHTML = '<li class="text-gray-500 text-sm italic text-center py-4">Henüz takım eklenmedi.</li>';
+                return;
+            }
+
+            teamList.innerHTML = '';
+            teams.forEach(team => {
+                const li = document.createElement('li');
+                li.className = 'flex justify-between items-center bg-slate-800/50 border border-slate-700 p-3 rounded-lg hover:bg-slate-700/50 transition';
+                
+                let nicknameHtml = team.nickname ? `<span class="text-xs text-blue-400 ml-2 italic">"${team.nickname}"</span>` : '';
+                
+                li.innerHTML = `
+                    <div class="flex items-center">
+                        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold mr-3 shadow-md">
+                            ${team.name.charAt(0).toUpperCase()}
+                        </div>
+                        <span class="font-medium text-gray-200">${team.name}</span>
+                        ${nicknameHtml}
+                    </div>
+                    <button onclick="deleteTeam('${team.id}')" class="text-red-400 hover:text-red-300 p-1 rounded transition" title="Takımı Sil">
+                        <i class="fa-solid fa-times"></i>
+                    </button>
+                `;
+                teamList.appendChild(li);
+            });
+        }
+
+        // Update dropdowns for manual match creation
+        function updateSelectOptions() {
+            let optionsHtml = '<option value="">Seçiniz...</option>';
+            teams.forEach(team => {
+                optionsHtml += `<option value="${team.id}">${team.name}</option>`;
+            });
+            
+            const currentHomeVal = homeTeamSelect.value;
+            const currentAwayVal = awayTeamSelect.value;
+            
+            homeTeamSelect.innerHTML = optionsHtml;
+            awayTeamSelect.innerHTML = optionsHtml;
+            
+            // Restore selection if still valid
+            if(teams.some(t => t.id === currentHomeVal)) homeTeamSelect.value = currentHomeVal;
+            if(teams.some(t => t.id === currentAwayVal)) awayTeamSelect.value = currentAwayVal;
+        }
+
+        // Delete team logic
+        window.deleteTeam = function(teamId) {
+            // Check if team has matches
+            const hasMatches = matches.some(m => m.homeTeamId === teamId || m.awayTeamId === teamId);
+            
+            if (hasMatches) {
+                showMessage("Hata", "Bu takımın fikstürde maçları var. Önce maçları silmeniz veya tüm verileri sıfırlamanız gerekir.", "error");
+                return;
+            }
+
+            teams = teams.filter(t => t.id !== teamId);
+            saveData();
+        };
+
+        // Render Standings Table
+        function renderStandings() {
+            if (teams.length === 0) {
+                standingsBody.innerHTML = '<tr><td colspan="10" class="text-center py-8 text-gray-500 italic">Puan durumu için takım ekleyin ve maç sonuçlarını girin.</td></tr>';
+                return;
+            }
+
+            // Sort teams based on points, then goal difference (averaj), then goals scored
+            const sortedTeams = [...teams].sort((a, b) => {
+                if (b.stats.points !== a.stats.points) {
+                    return b.stats.points - a.stats.points; // Points descending
+                }
+                const aGD = a.stats.goalsFor - a.stats.goalsAgainst;
+                const bGD = b.stats.goalsFor - b.stats.goalsAgainst;
+                if (bGD !== aGD) {
+                    return bGD - aGD; // Goal difference descending
+                }
+                return b.stats.goalsFor - a.stats.goalsFor; // Goals scored descending
+            });
+
+            standingsBody.innerHTML = '';
+            sortedTeams.forEach((team, index) => {
+                const tr = document.createElement('tr');
+                // Highlight top 3
+                let rankClass = "text-gray-400";
+                let rowBgClass = "hover:bg-slate-700/30 transition duration-150";
+                
+                if (index === 0) { rankClass = "text-yellow-400 font-bold bg-yellow-400/10 rounded-full w-6 h-6 inline-flex items-center justify-center"; rowBgClass = "bg-yellow-900/10 hover:bg-yellow-900/20"; }
+                else if (index === 1) { rankClass = "text-gray-300 font-bold"; }
+                else if (index === 2) { rankClass = "text-amber-600 font-bold"; }
+
+                const averaj = team.stats.goalsFor - team.stats.goalsAgainst;
+                const avClass = averaj > 0 ? "text-green-400" : (averaj < 0 ? "text-red-400" : "text-gray-400");
+
+                let nicknameHtml = team.nickname ? `<div class="text-xs text-gray-500">${team.nickname}</div>` : '';
+
+                tr.className = `border-b border-slate-700/50 ${rowBgClass}`;
+                tr.innerHTML = `
+                    <td class="p-3 text-center"><span class="${rankClass}">${index + 1}</span></td>
+                    <td class="p-3">
+                        <div class="font-bold text-gray-100">${team.name}</div>
+                        ${nicknameHtml}
+                    </td>
+                    <td class="p-3 text-center font-medium">${team.stats.played}</td>
+                    <td class="p-3 text-center text-green-400 font-medium">${team.stats.win}</td>
+                    <td class="p-3 text-center text-gray-400 font-medium">${team.stats.draw}</td>
+                    <td class="p-3 text-center text-red-400 font-medium">${team.stats.loss}</td>
+                    <td class="p-3 text-center">${team.stats.goalsFor}</td>
+                    <td class="p-3 text-center">${team.stats.goalsAgainst}</td>
+                    <td class="p-3 text-center font-medium ${avClass}">${averaj > 0 ? '+'+averaj : averaj}</td>
+                    <td class="p-3 text-center font-bold text-yellow-400 text-lg bg-slate-800/50">${team.stats.points}</td>
+                `;
+                standingsBody.appendChild(tr);
+            });
+        }
+
+        // Render Matches List
+        function renderMatches() {
+            let filteredMatches = matches;
+            
+            if (currentMatchFilter === 'played') {
+                filteredMatches = matches.filter(m => m.isPlayed);
+            } else if (currentMatchFilter === 'unplayed') {
+                filteredMatches = matches.filter(m => !m.isPlayed);
+            }
+
+            // Update filter button styles
+            [filterAllBtn, filterPlayedBtn, filterUnplayedBtn].forEach(btn => {
+                btn.classList.remove('bg-blue-600');
+                btn.classList.add('bg-slate-700');
+            });
+            if(currentMatchFilter === 'all') { filterAllBtn.classList.remove('bg-slate-700'); filterAllBtn.classList.add('bg-blue-600'); }
+            if(currentMatchFilter === 'played') { filterPlayedBtn.classList.remove('bg-slate-700'); filterPlayedBtn.classList.add('bg-blue-600'); }
+            if(currentMatchFilter === 'unplayed') { filterUnplayedBtn.classList.remove('bg-slate-700'); filterUnplayedBtn.classList.add('bg-blue-600'); }
+
+
+            if (filteredMatches.length === 0) {
+                matchesListContainer.innerHTML = `
+                    <div class="text-center py-10 text-gray-500 flex flex-col items-center">
+                        <i class="fa-regular fa-folder-open text-4xl mb-3 opacity-50"></i>
+                        <p>Bu kategoriye ait maç bulunamadı.</p>
+                    </div>`;
+                return;
+            }
+
+            matchesListContainer.innerHTML = '';
+            filteredMatches.forEach((match, index) => {
+                const homeTeam = teams.find(t => t.id === match.homeTeamId);
+                const awayTeam = teams.find(t => t.id === match.awayTeamId);
+
+                // If teams were deleted but match remained (edge case handling)
+                if (!homeTeam || !awayTeam) return;
+
+                const matchDiv = document.createElement('div');
+                matchDiv.id = `match-row-${match.id}`;
+                const isPlayedClass = match.isPlayed ? "border-l-4 border-l-green-500 bg-slate-800" : "border-l-4 border-l-yellow-500 bg-slate-800/70";
+                
+                matchDiv.className = `p-4 rounded-lg shadow-sm border border-slate-700 transition-all ${isPlayedClass} flex flex-col md:flex-row items-center justify-between gap-4`;
+
+                const homeVal = match.homeScore !== null ? match.homeScore : '';
+                const awayVal = match.awayScore !== null ? match.awayScore : '';
+
+                matchDiv.innerHTML = `
+                    <div class="flex-1 flex justify-end items-center text-right pr-4 w-full md:w-auto">
+                        <div>
+                            <div class="font-bold text-gray-200 text-lg">${homeTeam.name}</div>
+                            ${homeTeam.nickname ? `<div class="text-xs text-gray-500 hidden md:block">${homeTeam.nickname}</div>` : ''}
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2 bg-slate-900 p-2 rounded-lg border border-slate-700">
+                        <input type="number" min="0" id="home-score-${match.id}" value="${homeVal}" class="w-12 h-10 bg-slate-800 text-white font-bold text-center text-xl rounded focus:ring-2 focus:ring-blue-500 border-none">
+                        <span class="text-gray-500 font-bold px-1">-</span>
+                        <input type="number" min="0" id="away-score-${match.id}" value="${awayVal}" class="w-12 h-10 bg-slate-800 text-white font-bold text-center text-xl rounded focus:ring-2 focus:ring-blue-500 border-none">
+                    </div>
+                    
+                    <div class="flex-1 flex justify-start items-center pl-4 w-full md:w-auto">
+                        <div>
+                            <div class="font-bold text-gray-200 text-lg">${awayTeam.name}</div>
+                            ${awayTeam.nickname ? `<div class="text-xs text-gray-500 hidden md:block">${awayTeam.nickname}</div>` : ''}
+                        </div>
+                    </div>
+
+                    <div class="flex flex-row md:flex-col gap-2 w-full md:w-auto justify-center mt-2 md:mt-0 border-t border-slate-700 md:border-none pt-3 md:pt-0">
+                        <button onclick="updateScore('${match.id}')" class="bg-blue-600 hover:bg-blue-500 text-white p-2 rounded transition flex-1 md:flex-none text-sm font-semibold flex items-center justify-center" title="Skoru Kaydet">
+                            <i class="fa-solid fa-floppy-disk mr-2 md:mr-0"></i><span class="md:hidden ml-1">Kaydet</span>
+                        </button>
+                        <button onclick="deleteMatch('${match.id}')" class="bg-red-900/50 hover:bg-red-800 text-red-200 p-2 rounded transition flex-1 md:flex-none text-sm flex items-center justify-center border border-red-800/50" title="Maçı Sil">
+                            <i class="fa-solid fa-trash"></i><span class="md:hidden ml-2">Sil</span>
+                        </button>
+                    </div>
+                `;
+                matchesListContainer.appendChild(matchDiv);
+            });
+        }
+
+        window.deleteMatch = function(matchId) {
+            matches = matches.filter(m => m.id !== matchId);
+            recalculateStandings(); // Recalculate in case a played match was deleted
+            saveData();
+        };
+
+        // Filter Buttons
+        filterAllBtn.addEventListener('click', () => { currentMatchFilter = 'all'; renderMatches(); });
+        filterPlayedBtn.addEventListener('click', () => { currentMatchFilter = 'played'; renderMatches(); });
+        filterUnplayedBtn.addEventListener('click', () => { currentMatchFilter = 'unplayed'; renderMatches(); });
+
+        // Reset Data
+        resetDataBtn.addEventListener('click', () => {
+            // Using a custom confirmation logic without confirm()
+            showMessage("Uyarı", "Tüm takımlar, fikstür ve puan durumu kalıcı olarak silinecek. Onaylıyor musunuz?", "warning");
+            
+            // Temporary override of the close button for this specific prompt
+            const originalClick = closeModalBtn.onclick;
+            
+            // Create a confirm button dynamically
+            const actionContainer = document.createElement('div');
+            actionContainer.className = "flex gap-3 mt-4";
+            actionContainer.id = "confirmActions";
+            
+            const cancelBtn = document.createElement('button');
+            cancelBtn.className = "w-1/2 inline-flex justify-center rounded-md border border-gray-600 shadow-sm px-4 py-2 bg-slate-700 text-base font-medium text-white hover:bg-slate-600 transition";
+            cancelBtn.textContent = "İptal";
+            
+            const confirmBtn = document.createElement('button');
+            confirmBtn.className = "w-1/2 inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-base font-medium text-white hover:bg-red-700 transition";
+            confirmBtn.textContent = "Evet, Sil";
+
+            closeModalBtn.style.display = 'none'; // Hide default OK button
+            
+            // Append new buttons
+            const textEl = document.getElementById('modalText');
+            textEl.parentNode.insertBefore(actionContainer, closeModalBtn);
+            actionContainer.appendChild(cancelBtn);
+            actionContainer.appendChild(confirmBtn);
+
+            const cleanupModal = () => {
+                hideMessage();
+                setTimeout(() => {
+                    actionContainer.remove();
+                    closeModalBtn.style.display = 'inline-flex'; // Restore default
+                }, 300);
+            };
+
+            cancelBtn.onclick = cleanupModal;
+            
+            confirmBtn.onclick = () => {
+                teams = [];
+                matches = [];
+                saveData();
+                cleanupModal();
+                // Show success after slight delay
+                setTimeout(() => {
+                    showMessage("Başarılı", "Tüm veriler temizlendi.", "success");
+                }, 400);
+            };
+        });
+
+        // Initialize App
+        updateUI();
+
+    </script>
+</body>
+</html>
